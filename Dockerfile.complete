@@ -1,0 +1,29 @@
+# Complete Dockerfile with all dependencies
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Copy package files first
+COPY package*.json ./
+
+# Install ALL dependencies (remove --only=production to get everything)
+RUN npm install
+
+# Copy the rest of the application
+COPY server.js ./
+COPY .env ./
+
+# Create client directory structure
+RUN mkdir -p client/build
+
+# Copy client files if they exist
+COPY client/ ./client/ 2>/dev/null || true
+
+# If client/build doesn't have index.html, create a simple one
+RUN if [ ! -f client/build/index.html ]; then \
+    echo '<!DOCTYPE html><html><head><title>AI Code Assistant</title></head><body><h1>AI Code Assistant API</h1><p>Server is running on port 3001</p></body></html>' > client/build/index.html; \
+    fi
+
+EXPOSE 3001
+
+CMD ["node", "server.js"]

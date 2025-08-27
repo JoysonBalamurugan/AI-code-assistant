@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  ai-code-assistant:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-code-assistant
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-AIzaSyDxgGwrWX2vdLW94yp9BD7yvCPtKWiA_p4}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3001/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - ai-assistant-network
+
+networks:
+  ai-assistant-network:
+    driver: bridge

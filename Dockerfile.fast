@@ -1,0 +1,20 @@
+# Fast build Dockerfile for AI Code Assistant
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Copy only essential files first
+COPY package.json ./
+COPY server.js ./
+COPY .env ./
+
+# Install only critical production dependencies
+RUN npm install express cors @google/generative-ai dotenv helmet morgan express-rate-limit
+
+# Create placeholder for client
+RUN mkdir -p client/build && \
+    echo '<!DOCTYPE html><html><head><title>AI Code Assistant</title><style>body{font-family:Arial,sans-serif;max-width:1200px;margin:0 auto;padding:20px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh}.container{background:white;border-radius:10px;padding:30px;box-shadow:0 10px 30px rgba(0,0,0,0.2)}h1{color:#667eea;text-align:center}ul{line-height:2}code{background:#f5f5f5;padding:2px 6px;border-radius:3px}</style></head><body><div class="container"><h1>🚀 AI Code Assistant API</h1><p>The API server is running successfully on port 3001!</p><h2>Available Endpoints:</h2><ul><li><code>POST /api/generate-code</code> - Generate code from description</li><li><code>POST /api/explain-code</code> - Explain existing code</li><li><code>POST /api/debug-code</code> - Debug and fix code</li><li><code>POST /api/optimize-code</code> - Optimize code performance</li><li><code>GET /api/health</code> - Health check</li></ul><p>Use the test.html file or any API client to interact with these endpoints.</p></div></body></html>' > client/build/index.html
+
+EXPOSE 3001
+
+CMD ["node", "server.js"]

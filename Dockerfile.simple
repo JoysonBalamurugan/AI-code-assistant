@@ -1,0 +1,19 @@
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Install dependencies
+COPY package*.json ./
+RUN npm ci --only=production
+
+# Copy application files
+COPY server.js .
+COPY .env .
+
+# Create a simple static HTML file for testing
+RUN mkdir -p client/build && \
+    echo '<!DOCTYPE html><html><head><title>AI Code Assistant</title></head><body><h1>AI Code Assistant API</h1><p>API is running on port 3001</p><ul><li>POST /api/generate-code</li><li>POST /api/explain-code</li><li>POST /api/debug-code</li><li>POST /api/optimize-code</li><li>GET /api/health</li></ul></body></html>' > client/build/index.html
+
+EXPOSE 3001
+
+CMD ["node", "server.js"]

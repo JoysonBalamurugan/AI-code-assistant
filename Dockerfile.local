@@ -1,0 +1,11 @@
+# Use local node_modules - fastest option
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Copy EVERYTHING including node_modules
+COPY . .
+
+EXPOSE 3001
+
+CMD ["node", "server.js"]
